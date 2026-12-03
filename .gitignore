@@ -3,3 +3,4 @@ AGENTS.md
 
 # Build directory
 build/
+.cache

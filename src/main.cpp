@@ -1,8 +1,10 @@
+#include "commands/commands.h"
 #include "file_system/file_system.h"
 #include <filesystem>
 #include <iostream>
 #include <print>
 #include <sstream>
+#include <string>
 #include <system_error>
 
 inline constexpr std::string_view kReset = "\033[0m";
@@ -32,32 +34,23 @@ int main() {
     std::istringstream iss(line);
     std::string cmd, arg;
     iss >> cmd;
-    if (!(iss >> arg))
-      arg.clear();
-
-    if (cmd == "cd") {
-
-      auto newPath = onePanel->getPath();
-      if (arg == "..") {
-        newPath = newPath.parent_path();
-      } else {
-        newPath = newPath / arg;
-      }
-
-      if (!(onePanel->setPath(newPath))) {
-        std::println("{} Отсутствует {} папка{}", kErr, arg, kReset);
-      }
-      std::println("> Переход в {}", newPath.string());
-    } else {
-      if (cmd == "ls") {
-        std::println("> путь {}", onePanel->getPath().string());
-        for (auto element : onePanel->getData()) {
-          std::println("{}{}{}", element.is_directory() ? kDir : kFile,
-                       element.path().filename().string(), kReset);
-        }
-      } else {
-        std::println("{} Команда {} неизвестна{}", kErr, cmd, kReset);
-      }
+    iss >> std::ws;
+    std::getline(iss, arg);
+    if ((arg.size() >= 2) && (arg.front() == '"') && (arg.back() == '"')) {
+      arg = arg.substr(1, arg.size() - 2);
     }
+
+    if (cmd == "cd")
+      DWind::comCd(*onePanel, arg);
+    else if (cmd == "ls")
+      DWind::comLs(*onePanel);
+    else if (cmd == "mkdir")
+      DWind::comMkdir(*onePanel, arg);
+    else if (cmd == "rm")
+      DWind::comRm(*onePanel, arg);
+    else if (cmd == "exit")
+      break;
+    else if (!cmd.empty())
+      std::println("{}неизвестная команда '{}'{}", kErr, cmd, kReset);
   }
 }

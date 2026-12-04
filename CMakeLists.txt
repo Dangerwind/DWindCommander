@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(DWindCommander
     src/main.cpp
     src/file_system/file_system.cpp
+    src/commands/commands.cpp
 )
 
 target_include_directories(DWindCommander PRIVATE 
